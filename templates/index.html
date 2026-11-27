@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCS GenAI Chatbot</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7fcfc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 600px;
+            max-width: 90%;
+            margin: 60px auto;
+            background-color: rgb(13, 13, 13);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        .description {
+            text-align: center;
+            color: rgb(253, 251, 252);
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            background-color: #faf9f9;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background-color: #2563eb;
+            color: rgb(248, 246, 246);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button:disabled {
+            background-color: gray;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .answer-box {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #faf9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-height: 120px;
+            box-sizing: border-box;
+        }
+
+        .answer-box h3 {
+            color: #121212;
+            margin-top: 0;
+        }
+
+        #answer {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #222;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>TCS GenAI ChatBot</h1>
+
+        <p class="description">
+            Ask questions from your TCS PDF document
+        </p>
+
+        <label for="question">Enter your question:</label>
+
+        <textarea id="question" placeholder="Enter your question here..."></textarea>
+
+        <button id="askButton" onclick="askQuestion()">Ask Question</button>
+
+        <div id="status"></div>
+
+        <div class="answer-box">
+            <h3>Answer</h3>
+            <div id="answer">Your answer will appear here.</div>
+        </div>
+
+    </div>
+
+    <script>
+        async function askQuestion() {
+            const question = document.getElementById("question").value.trim();
+            const askButton = document.getElementById("askButton");
+            const status = document.getElementById("status");
+            const answer = document.getElementById("answer");
+
+            if (question === "") {
+                alert("Please enter a question");
+                return;
+            }
+
+            askButton.disabled = true;
+            askButton.innerText = "Please wait...";
+            status.innerText = "Processing your question through FAISS and Gemini...";
+            answer.innerText = "";
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Something went wrong");
+                }
+
+                answer.innerText = data.result;
+                status.innerText = "Answer generated successfully";
+
+            } catch (error) {
+                answer.innerText = error.message;
+                status.innerText = "Unable to get answer from backend";
+            }
+
+            askButton.disabled = false;
+            askButton.innerText = "Ask Question";
+        }
+    </script>
+
+</body>
+
+</html>
